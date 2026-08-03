@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body onload="loadEmployeesByPage()">
+
+<div class="container">
+
+    <h1>👨‍💼 Employee Management System</h1>
+
+    <p>Manage all employee records from one place.</p>
+
+    <hr>
+
+    <a href="add-employee.html">
+        <button>➕ Add Employee</button>
+    </a>
+
+    <button onclick="loadEmployees()">
+        🔄 Refresh
+    </button>
+
+    <hr>
+
+    <h2>Employee List</h2>
+
+    <div id="employees"></div>
+
+    <br>
+
+    <button onclick="previousPage()">
+        ◀ Previous
+    </button>
+
+    <span id="pageNumber">1</span>
+
+    <button onclick="nextPage()">
+        Next ▶
+    </button>
+
+    <hr>
+
+ <a href="search.html">
+    <button>🔍 Search Employee</button>
+</a>
+
+    <hr>
+
+   <h2>Filter by Department</h2>
+
+<a href="filter.html">
+    <button>🏢 Open Department Filter</button>
+</a>
+
+    <hr>
+
+    <h2>Sort Employees</h2>
+
+<a href="sort.html">
+    <button>🔤 Open Sort Employees</button>
+</a>
+
+    <hr>
+
+    <h2>Modules</h2>
+
+    <a href="stats.html">
+        <button>📊 Statistics</button>
+    </a>
+
+    <a href="department-summary.html">
+        <button>🏢 Department Summary</button>
+    </a>
+
+    <a href="recent.html">
+        <button>🕒 Recent Employees</button>
+    </a>
+
+    <a href="bulk-insert.html">
+        <button>📥 Bulk Insert</button>
+    </a>
+
+    <a href="bulk-delete.html">
+        <button>🗑 Bulk Delete</button>
+    </a>
+
+    <a href="restore.html">
+        <button>♻ Restore Employee</button>
+    </a>
+
+    <a href="export.html">
+        <button>📤 Export Employees</button>
+    </a>
+
+</div>
+
+<script src="script.js"></script>
+<div id="popup" class="popup"></div>
+<div id="toast" class="toast"></div>
+
+</body>
+
+</html>
+
+window.addEventListener("DOMContentLoaded", () => {
+
+    const message = localStorage.getItem("toastMessage");
+
+    if (message) {
+
+        showToast(message);
+
+        localStorage.removeItem("toastMessage");
+
+    }
+
+});

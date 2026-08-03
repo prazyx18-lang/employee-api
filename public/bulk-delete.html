@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bulk Delete Employees</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="index.html">
+        <button>⬅ Back to Employee List</button>
+    </a>
+
+    <h1>🗑 Bulk Delete Employees</h1>
+
+    <p>Enter Employee IDs separated by commas.</p>
+
+    <input
+        type="text"
+        id="deleteIds"
+        placeholder="Example: 2,4,6">
+
+    <br><br>
+
+    <button onclick="bulkDeleteEmployees()">
+        Delete Employees
+    </button>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
