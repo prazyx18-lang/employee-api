@@ -10,7 +10,7 @@
 }
 
 body {
-    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    background: linear-gradient(135deg, #ff6b6b, #dc3545);
     padding: 30px;
 }
 
@@ -41,8 +41,9 @@ h1 {
 h2 {
     margin-top: 30px;
     margin-bottom: 15px;
-    color: #0d6efd;
-    border-left: 6px solid #0d6efd;
+    color: #dc3545;
+    border-left: 6px solid #dc3545;
+
     padding-left: 10px;
 }
 
@@ -62,7 +63,7 @@ select {
 
 input:focus,
 select:focus {
-    border-color: #0d6efd;
+    border-color: #dc3545;
     outline: none;
 }
 
@@ -71,7 +72,7 @@ select:focus {
 =========================== */
 
 button {
-    background: #0d6efd;
+    background: #dc3545;
     color: white;
     border: none;
     padding: 12px 20px;
@@ -83,7 +84,7 @@ button {
 }
 
 button:hover {
-    background: #084298;
+    background: #bb2d3b;
     transform: scale(1.05);
 }
 
@@ -119,7 +120,7 @@ table {
 }
 
 table th {
-    background: #0d6efd;
+    background: #dc3545;
     color: white;
     padding: 12px;
 }
@@ -135,7 +136,8 @@ table tr:nth-child(even) {
 }
 
 table tr:hover {
-    background: #dbeafe;
+    background: #ffe5e5;
+
 }
 
 /* ===========================

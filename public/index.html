@@ -112,16 +112,3 @@
 
 </html>
 
-window.addEventListener("DOMContentLoaded", () => {
-
-    const message = localStorage.getItem("toastMessage");
-
-    if (message) {
-
-        showToast(message);
-
-        localStorage.removeItem("toastMessage");
-
-    }
-
-});
