@@ -101,23 +101,23 @@ function editEmployee(id) {
     window.location.href = "add-employee.html";
 
 }
-
 async function loadEmployeeForEdit() {
 
     const id = localStorage.getItem("editEmployeeId");
 
     console.log("Employee ID:", id);
 
+    // Add Mode
     if (!id) {
+        document.querySelector("h1").innerHTML = "➕ Add Employee";
+        document.getElementById("saveBtn").innerHTML = "Add Employee";
+        document.getElementById("saveBtn").onclick = addEmployee;
         return;
     }
 
+    // Edit Mode
     const response = await fetch(`/employees/${id}`);
-
     const employee = await response.json();
-
-    console.log(employee);
-
 
     document.getElementById("name").value = employee.name;
     document.getElementById("age").value = employee.age;
@@ -125,16 +125,12 @@ async function loadEmployeeForEdit() {
     document.getElementById("email").value = employee.email;
     document.getElementById("salary").value = employee.salary;
 
-
+    document.querySelector("h1").innerHTML = "✏️ Update Employee";
     document.getElementById("saveBtn").innerHTML = "Update Employee";
-
-
     document.getElementById("saveBtn").onclick = function () {
         updateEmployee(id);
     };
-
 }
-
 // ===============================
 // Update Employee
 // ===============================
@@ -788,3 +784,8 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+function openAddEmployee() {
+    localStorage.removeItem("editEmployeeId");
+    window.location.href = "add-employee.html";
+}

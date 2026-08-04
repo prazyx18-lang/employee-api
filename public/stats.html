@@ -2,17 +2,13 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Employee Statistics</title>
-
     <link rel="stylesheet" href="style.css">
-
 </head>
 
-<body>
+<body onload="loadStats()">
 
 <div class="container">
 
@@ -22,12 +18,6 @@
 
     <h1>📊 Employee Statistics</h1>
 
-    <button onclick="loadStats()">
-        Show Statistics
-    </button>
-
-    <br><br>
-
     <div id="stats"></div>
 
 </div>
@@ -35,5 +25,4 @@
 <script src="script.js"></script>
 
 </body>
-
 </html>
