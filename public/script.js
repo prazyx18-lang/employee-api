@@ -172,14 +172,11 @@ async function updateEmployee(id) {
         body: JSON.stringify(employee)
     });
 
-    const data = await response.json();
 localStorage.removeItem("editEmployeeId");
 
 showToast("Employee Updated Successfully");
 
-setTimeout(() => {
-    window.location.href = "index.html";
-}, 1500);
+window.location.replace("index.html");
 }
 
 // ===============================
@@ -369,48 +366,12 @@ async function loadDepartmentSummary() {
             </tr>
     `;
 
-    for (let department in summary) {
+    summary.forEach(item => {
 
         html += `
             <tr>
-                <td>${department}</td>
-                <td>${summary[department]}</td>
-            </tr>
-        `;
-
-    }
-
-    html += "</table>";
-
-    document.getElementById("departmentSummary").innerHTML = html;
-
-}
-
-async function loadRecentEmployees() {
-
-    const response = await fetch("/employees/recent");
-
-    const employees = await response.json();
-
-    let html = `
-        <table border="1" cellpadding="10">
-
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Created At</th>
-            </tr>
-    `;
-
-    employees.forEach(employee => {
-
-        html += `
-            <tr>
-                <td>${employee.id}</td>
-                <td>${employee.name}</td>
-                <td>${employee.department}</td>
-                <td>${employee.createdAt}</td>
+                <td>${item.department}</td>
+                <td>${item.count}</td>
             </tr>
         `;
 
@@ -418,9 +379,9 @@ async function loadRecentEmployees() {
 
     html += "</table>";
 
-    document.getElementById("recentEmployees").innerHTML = html;
-
+    document.getElementById("departmentSummary").innerHTML = html;
 }
+
 async function bulkInsertEmployees() {
 
     const employees = [
@@ -735,7 +696,6 @@ async function addEmployee() {
         body: JSON.stringify(employee)
     });
 
-    const data = await response.json();
 
    showToast(data.message || "Employee Added Successfully");
 
@@ -786,6 +746,10 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 function openAddEmployee() {
+    localStorage.removeItem("editEmployeeId");
+    window.location.href = "add-employee.html";
+}
+function goToAddEmployee() {
     localStorage.removeItem("editEmployeeId");
     window.location.href = "add-employee.html";
 }
