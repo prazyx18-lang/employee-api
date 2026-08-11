@@ -1,4 +1,4 @@
-const db = require("../db"); // Change to "../data/employees" if your file is named employees.js
+const db = require("../db");
 
 const getAllEmployees = () => {
     return new Promise((resolve, reject) => {
@@ -55,7 +55,6 @@ const createEmployee = (employee) => {
                 return;
             }
 
-            // Get the newly created employee
             db.query(
                 "SELECT * FROM employees WHERE id = ?",
                 [result.insertId],
@@ -127,39 +126,30 @@ const deleteEmployee = (id) => {
     return new Promise((resolve, reject) => {
 
         const sql = `
-            UPDATE employees
-            SET isDeleted = TRUE
+            DELETE FROM employees
             WHERE id = ?
-            AND isDeleted = FALSE
         `;
 
         db.query(sql, [id], (err, result) => {
 
             if (err) {
+                console.error("MYSQL DELETE ERROR:", err);
                 reject(err);
                 return;
             }
+
+            console.log("Deleting ID:", id);
+            console.log("Affected rows:", result.affectedRows);
 
             if (result.affectedRows === 0) {
                 resolve(null);
                 return;
             }
 
-            db.query(
-                "SELECT * FROM employees WHERE id = ?",
-                [id],
-                (err, rows) => {
-                    if (err) {
-                        reject(err);
-                    } else {
-                        resolve(rows[0]);
-                    }
-                }
-            );
+            resolve(true);
         });
     });
 };
-
 const searchEmployees = (name) => {
     return new Promise((resolve, reject) => {
 

@@ -38,11 +38,11 @@ function displayEmployees(employees) {
     </tr>
     `;
 
-    employees.forEach(employee => {
+    employees.forEach((employee, index) => {
 
         html += `
         <tr>
-            <td>${employee.id}</td>
+            <td>${(currentPage - 1) * limit + index + 1}</td>
             <td>${employee.name}</td>
             <td>${employee.age}</td>
             <td>${employee.department}</td>
@@ -70,25 +70,37 @@ function displayEmployees(employees) {
 // ===============================
 // Delete Employee
 // ===============================
-
 async function deleteEmployee(id) {
 
     if (!confirm("Delete this employee?")) {
-
         return;
-
     }
 
-    await fetch(`/employees/${id}`, {
+    console.log("ID being deleted:", id);
 
-        method: "DELETE"
+    try {
+        const response = await fetch(`/employees/${id}`, {
+            method: "DELETE"
+        });
 
-    });
+        const data = await response.json();
 
-    showToast("Employee Deleted Successfully");
+        console.log("Server response:", data);
+        console.log("Status:", response.status);
 
-    loadEmployees();
+        if (!response.ok) {
+            showToast(data.message || "Delete failed");
+            return;
+        }
 
+        showToast("Employee Deleted Successfully");
+
+        loadEmployees();
+
+    } catch (error) {
+        console.error("DELETE ERROR:", error);
+        showToast("Failed to delete employee");
+    }
 }
 
 // ===============================
@@ -689,19 +701,27 @@ async function addEmployee() {
     }
 
     const response = await fetch("/employees", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(employee)
-    });
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(employee)
+});
 
+const data = await response.json();
 
-   showToast(data.message || "Employee Added Successfully");
+if (response.ok) {
+    showToast(data.message || "Employee Added Successfully");
 
     clearForm();
-    loadEmployees();
 
+    // Go back to employee list
+    setTimeout(() => {
+        window.location.href = "index.html";
+    }, 1000);
+} else {
+    showToast(data.message || "Failed to add employee");
+}
 }
 
 // ===============================
