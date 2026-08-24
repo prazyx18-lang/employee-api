@@ -1,209 +1,451 @@
-const employees = require("../data/employess"); // Change to "../data/employees" if your file is named employees.js
+const db = require("../db");
 
 const getAllEmployees = () => {
-    return employees.filter(emp => !emp.isDeleted);
+    return new Promise((resolve, reject) => {
+        db.query(
+            "SELECT * FROM employees WHERE isDeleted = FALSE",
+            (err, results) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(results);
+                }
+            }
+        );
+    });
 };
 
 const getEmployeeById = (id) => {
-    return employees.find(emp => emp.id === parseInt(id) && !emp.isDeleted);
+    return new Promise((resolve, reject) => {
+        db.query(
+            "SELECT * FROM employees WHERE id = ? AND isDeleted = FALSE",
+            [id],
+            (err, results) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(results[0]);
+                }
+            }
+        );
+    });
 };
 
 const createEmployee = (employee) => {
+    return new Promise((resolve, reject) => {
 
-    // Check if email already exists
-    const emailExists = employees.find(
-        emp => emp.email === employee.email && !emp.isDeleted
-    );
+        const sql = `
+            INSERT INTO employees
+            (name, age, department, email, salary)
+            VALUES (?, ?, ?, ?, ?)
+        `;
 
-    if (emailExists) {
-        return null;
-    }
+        const values = [
+            employee.name,
+            employee.age,
+            employee.department,
+            employee.email,
+            employee.salary
+        ];
 
-    // Find the first deleted employee
-    const deletedEmployee = employees.find(emp => emp.isDeleted);
+        db.query(sql, values, (err, result) => {
 
-    // Reuse the deleted employee's ID
-    if (deletedEmployee) {
+            if (err) {
+                reject(err);
+                return;
+            }
 
-        deletedEmployee.name = employee.name;
-        deletedEmployee.age = employee.age;
-        deletedEmployee.department = employee.department;
-        deletedEmployee.email = employee.email;
-        deletedEmployee.salary = employee.salary;
-        deletedEmployee.createdAt = new Date().toISOString();
-        deletedEmployee.isDeleted = false;
+            db.query(
+                "SELECT * FROM employees WHERE id = ?",
+                [result.insertId],
+                (err, rows) => {
 
-        return deletedEmployee;
-    }
+                    if (err) {
+                        reject(err);
+                    } else {
+                        resolve(rows[0]);
+                    }
 
-    // No deleted employee found, create a new one
-    employee.id = employees.length + 1;
-    employee.createdAt = new Date().toISOString();
-    employee.isDeleted = false;
-
-    employees.push(employee);
-
-    return employee;
+                }
+            );
+        });
+    });
 };
 
 const updateEmployee = (id, updatedEmployee) => {
-    const employee = employees.find(
-        emp => emp.id === parseInt(id) && !emp.isDeleted
-    );
+    return new Promise((resolve, reject) => {
 
-    if (!employee) {
-        return null;
-    }
+        const sql = `
+            UPDATE employees
+            SET name = ?,
+                age = ?,
+                department = ?,
+                email = ?,
+                salary = ?
+            WHERE id = ?
+            AND isDeleted = FALSE
+        `;
 
-    employee.name = updatedEmployee.name || employee.name;
-    employee.age = updatedEmployee.age || employee.age;
-    employee.department = updatedEmployee.department || employee.department;
-    employee.email = updatedEmployee.email || employee.email;
-    employee.salary = updatedEmployee.salary || employee.salary;
+        const values = [
+            updatedEmployee.name,
+            updatedEmployee.age,
+            updatedEmployee.department,
+            updatedEmployee.email,
+            updatedEmployee.salary,
+            id
+        ];
 
-    return employee;
+        db.query(sql, values, (err, result) => {
+
+            if (err) {
+                reject(err);
+                return;
+            }
+
+            if (result.affectedRows === 0) {
+                resolve(null);
+                return;
+            }
+
+            db.query(
+                "SELECT * FROM employees WHERE id = ?",
+                [id],
+                (err, rows) => {
+                    if (err) {
+                        reject(err);
+                    } else {
+                        resolve(rows[0]);
+                    }
+                }
+            );
+        });
+    });
 };
 
 const deleteEmployee = (id) => {
-    const employee = employees.find(
-        emp => emp.id === parseInt(id) && !emp.isDeleted
-    );
+    return new Promise((resolve, reject) => {
 
-    if (!employee) {
-        return null;
-    }
+        const sql = `
+            DELETE FROM employees
+            WHERE id = ?
+        `;
 
-    employee.isDeleted = true;
-    return employee;
+        db.query(sql, [id], (err, result) => {
+
+            if (err) {
+                console.error("MYSQL DELETE ERROR:", err);
+                reject(err);
+                return;
+            }
+
+            console.log("Deleting ID:", id);
+            console.log("Affected rows:", result.affectedRows);
+
+            if (result.affectedRows === 0) {
+                resolve(null);
+                return;
+            }
+
+            resolve(true);
+        });
+    });
 };
-
 const searchEmployees = (name) => {
-    return employees.filter(
-        emp =>
-            !emp.isDeleted &&
-            emp.name.toLowerCase().includes(name.toLowerCase())
-    );
+    return new Promise((resolve, reject) => {
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE name LIKE ?
+            AND isDeleted = FALSE
+        `;
+
+        db.query(sql, [`%${name}%`], (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 const getEmployeesByDepartment = (department) => {
-    return employees.filter(
-        emp =>
-            !emp.isDeleted &&
-            emp.department.toLowerCase() === department.toLowerCase()
-    );
+    return new Promise((resolve, reject) => {
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE department = ?
+            AND isDeleted = FALSE
+        `;
+
+        db.query(sql, [department], (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 const sortEmployeesByName = () => {
-    return employees
-        .filter(emp => !emp.isDeleted)
-        .sort((a, b) => a.name.localeCompare(b.name));
+    return new Promise((resolve, reject) => {
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE isDeleted = FALSE
+            ORDER BY name ASC
+        `;
+
+        db.query(sql, (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 
 const getDepartmentSummary = () => {
-    const summary = {};
+    return new Promise((resolve, reject) => {
 
-    employees.forEach(emp => {
-        if (!emp.isDeleted) {
-            summary[emp.department] = (summary[emp.department] || 0) + 1;
-        }
+        const sql = `
+            SELECT department, COUNT(*) AS count
+            FROM employees
+            WHERE isDeleted = FALSE
+            GROUP BY department
+        `;
+
+        db.query(sql, (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
     });
-
-    return summary;
 };
 
 const getRecentEmployees = () => {
-    return employees
-        .filter(emp => !emp.isDeleted)
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return new Promise((resolve, reject) => {
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE isDeleted = FALSE
+            ORDER BY createdAt DESC
+        `;
+
+        db.query(sql, (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 
 const bulkInsert = (newEmployees) => {
+    return new Promise((resolve, reject) => {
 
-    const insertedEmployees = [];
-
-    let nextId = Math.max(...employees.map(emp => emp.id), 0) + 1;
-
-    newEmployees.forEach(emp => {
-
-        const emailExists = employees.find(
-            e => e.email === emp.email && !e.isDeleted
-        );
-
-        if (!emailExists) {
-
-            emp.id = nextId++;
-            emp.createdAt = new Date().toISOString();
-            emp.isDeleted = false;
-
-            employees.push(emp);
-            insertedEmployees.push(emp);
-
+        if (newEmployees.length === 0) {
+            resolve([]);
+            return;
         }
 
+        const sql = `
+            INSERT INTO employees
+            (name, age, department, email, salary)
+            VALUES ?
+        `;
+
+        const values = newEmployees.map(emp => [
+            emp.name,
+            emp.age,
+            emp.department,
+            emp.email,
+            emp.salary
+        ]);
+
+        db.query(sql, [values], (err, result) => {
+
+            if (err) {
+                reject(err);
+                return;
+            }
+
+            db.query(
+                `SELECT *
+                 FROM employees
+                 ORDER BY id DESC
+                 LIMIT ?`,
+                [result.affectedRows],
+                (err, rows) => {
+
+                    if (err) {
+                        reject(err);
+                    } else {
+                        resolve(rows);
+                    }
+
+                }
+            );
+        });
     });
-
-    return insertedEmployees;
-
 };
 
 const bulkDelete = (ids) => {
-    ids.forEach(id => {
-        const employee = employees.find(
-            emp => emp.id === parseInt(id) && !emp.isDeleted
-        );
+    return new Promise((resolve, reject) => {
 
-        if (employee) {
-            employee.isDeleted = true;
+        if (ids.length === 0) {
+            resolve({
+                message: "No employees selected"
+            });
+            return;
         }
-    });
 
-    return {
-        message: "Employees deleted successfully"
-    };
+        const sql = `
+            UPDATE employees
+            SET isDeleted = TRUE
+            WHERE id IN (?)
+            AND isDeleted = FALSE
+        `;
+
+        db.query(sql, [ids], (err, result) => {
+
+            if (err) {
+                reject(err);
+                return;
+            }
+
+            resolve({
+                message: "Employees deleted successfully",
+                deletedCount: result.affectedRows
+            });
+
+        });
+    });
 };
 
 const restoreEmployee = (id) => {
-    const employee = employees.find(
-        emp => emp.id === parseInt(id)
-    );
+    return new Promise((resolve, reject) => {
 
-    if (!employee) {
-        return null;
-    }
+        const sql = `
+            UPDATE employees
+            SET isDeleted = FALSE
+            WHERE id = ?
+        `;
 
-    employee.isDeleted = false;
+        db.query(sql, [id], (err, result) => {
 
-    return employee;
+            if (err) {
+                reject(err);
+                return;
+            }
+
+            if (result.affectedRows === 0) {
+                resolve(null);
+                return;
+            }
+
+            db.query(
+                "SELECT * FROM employees WHERE id = ?",
+                [id],
+                (err, rows) => {
+
+                    if (err) {
+                        reject(err);
+                    } else {
+                        resolve(rows[0]);
+                    }
+
+                }
+            );
+        });
+    });
 };
 
 const exportEmployees = () => {
-    return employees.filter(emp => !emp.isDeleted);
+    return new Promise((resolve, reject) => {
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE isDeleted = FALSE
+        `;
+
+        db.query(sql, (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 
 const getEmployeesWithPagination = (page, limit) => {
-    const start = (page - 1) * limit;
+    return new Promise((resolve, reject) => {
 
-    return employees
-        .filter(emp => !emp.isDeleted)
-        .slice(start, start + limit);
+        const offset = (page - 1) * limit;
+
+        const sql = `
+            SELECT *
+            FROM employees
+            WHERE isDeleted = FALSE
+            ORDER BY id ASC
+            LIMIT ? OFFSET ?
+        `;
+
+        db.query(sql, [limit, offset], (err, results) => {
+
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results);
+            }
+
+        });
+    });
 };
 
 const getStats = () => {
-    const activeEmployees = employees.filter(emp => !emp.isDeleted);
+    return new Promise((resolve, reject) => {
 
-    const totalEmployees = activeEmployees.length;
+        const sql = `
+            SELECT
+                COUNT(*) AS totalEmployees,
+                COALESCE(SUM(salary), 0) AS totalSalary,
+                COALESCE(AVG(salary), 0) AS averageSalary
+            FROM employees
+            WHERE isDeleted = FALSE
+        `;
 
-    const totalSalary = activeEmployees.reduce(
-        (sum, emp) => sum + emp.salary,
-        0
-    );
+        db.query(sql, (err, results) => {
 
-    const averageSalary =
-        totalEmployees > 0 ? totalSalary / totalEmployees : 0;
+            if (err) {
+                reject(err);
+            } else {
+                resolve(results[0]);
+            }
 
-    return {
-        totalEmployees,
-        totalSalary,
-        averageSalary
-    };
+        });
+    });
 };
 
 module.exports = {

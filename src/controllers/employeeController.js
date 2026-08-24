@@ -1,169 +1,339 @@
 const employeeService = require("../services/employeeServices");
 
-const getAllEmployees = (req, res) => {
-    res.json(employeeService.getAllEmployees());
-};
+const getAllEmployees = async (req, res) => {
+    try {
+        const employees = await employeeService.getAllEmployees();
+        res.json(employees);
+    } catch (error) {
+        console.error("GET EMPLOYEES ERROR:", error);
 
-const getEmployeeById = (req, res) => {
-    const employee = employeeService.getEmployeeById(req.params.id);
-
-    if (!employee) {
-        return res.status(404).json({ message: "Employee not found" });
-    }
-
-    res.json(employee);
-};
-
-const createEmployee = (req, res) => {
-    const { name, age, department, email, salary } = req.body;
-
-    if (!name) {
-        return res.status(400).json({ message: "Name is required" });
-    }
-
-    if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-    }
-
-    if (!department) {
-        return res.status(400).json({ message: "Department is required" });
-    }
-
-    if (age < 18) {
-        return res.status(400).json({ message: "Age must be at least 18" });
-    }
-
-    if (salary < 0) {
-        return res.status(400).json({ message: "Salary cannot be negative" });
-    }
-
-    const employee = employeeService.createEmployee(req.body);
-
-    if (!employee) {
-        return res.status(400).json({ message: "Email already exists" });
-    }
-
-    res.status(201).json(employee);
-};
-
-const updateEmployee = (req, res) => {
-    const employee = employeeService.updateEmployee(req.params.id, req.body);
-
-    if (!employee) {
-        return res.status(404).json({ message: "Employee not found" });
-    }
-
-    res.json(employee);
-};
-
-const deleteEmployee = (req, res) => {
-    const employee = employeeService.deleteEmployee(req.params.id);
-
-    if (!employee) {
-        return res.status(404).json({ message: "Employee not found" });
-    }
-
-    res.json({ message: "Employee deleted successfully" });
-};
-
-const searchEmployees = (req, res) => {
-    const employees = employeeService.searchEmployees(req.query.name || "");
-    res.json(employees);
-};
-
-// Department Filter
-const getEmployeesByDepartment = (req, res) => {
-    const department = req.params.department;
-
-    const employees = employeeService.getEmployeesByDepartment(department);
-
-    if (employees.length === 0) {
-        return res.status(404).json({
-            message: "No employees found in this department"
+        res.status(500).json({
+            message: "Failed to fetch employees"
         });
     }
-
-    res.json(employees);
 };
+const getEmployeeById = async (req, res) => {
+    try {
+        const employee = await employeeService.getEmployeeById(req.params.id);
 
-const sortEmployeesByName = (req, res) => {
-    const employees = employeeService.sortEmployeesByName();
-    res.json(employees);
-};
+        if (!employee) {
+            return res.status(404).json({
+                message: "Employee not found"
+            });
+        }
 
-const getEmployeesWithPagination = (req, res) => {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 5;
-
-    const employees = employeeService.getEmployeesWithPagination(page, limit);
-
-    res.json({
-        page,
-        limit,
-        data: employees
-    });
-};
-
-const getStats = (req, res) => {
-    const stats = employeeService.getStats();
-    res.json(stats);
-};
-
-const getDepartmentSummary = (req, res) => {
-    const summary = employeeService.getDepartmentSummary();
-    res.json(summary);
-};
-
-const getRecentEmployees = (req, res) => {
-    const employees = employeeService.getRecentEmployees();
-    res.json(employees);
-};
-
-const bulkInsert = (req, res) => {
-    if (!Array.isArray(req.body)) {
-        return res.status(400).json({
-            message: "Request body must be an array"
+        res.json(employee);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch employee"
         });
     }
-
-    const employees = employeeService.bulkInsert(req.body);
-
-    res.status(201).json({
-        message: "Employees added successfully",
-        data: employees
-    });
 };
 
-const bulkDelete = (req, res) => {
-    const { ids } = req.body;
+const createEmployee = async (req, res) => {
+    try {
+        const { name, age, department, email, salary } = req.body;
 
-    if (!ids || !Array.isArray(ids)) {
-        return res.status(400).json({
-            message: "ids array is required"
+        if (!name) {
+            return res.status(400).json({
+                message: "Name is required"
+            });
+        }
+
+        if (!email) {
+            return res.status(400).json({
+                message: "Email is required"
+            });
+        }
+
+        if (!department) {
+            return res.status(400).json({
+                message: "Department is required"
+            });
+        }
+
+        if (age < 18) {
+            return res.status(400).json({
+                message: "Age must be at least 18"
+            });
+        }
+
+        if (salary < 0) {
+            return res.status(400).json({
+                message: "Salary cannot be negative"
+            });
+        }
+
+        const employee = await employeeService.createEmployee(req.body);
+
+        res.status(201).json(employee);
+
+    } catch (error) {
+
+        // MySQL duplicate email error
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(400).json({
+                message: "Email already exists"
+            });
+        }
+
+        res.status(500).json({
+            message: "Failed to create employee"
         });
     }
-
-    const result = employeeService.bulkDelete(ids);
-
-    res.json(result);
 };
 
-const restoreEmployee = (req, res) => {
-    const employee = employeeService.restoreEmployee(req.params.id);
+const updateEmployee = async (req, res) => {
+    try {
+        const employee = await employeeService.updateEmployee(
+            req.params.id,
+            req.body
+        );
 
-    if (!employee) {
-        return res.status(404).json({
-            message: "Employee not found"
+        if (!employee) {
+            return res.status(404).json({
+                message: "Employee not found"
+            });
+        }
+
+        res.json(employee);
+
+    } catch (error) {
+
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(400).json({
+                message: "Email already exists"
+            });
+        }
+
+        res.status(500).json({
+            message: "Failed to update employee"
         });
     }
-
-    res.json(employee);
 };
 
-const exportEmployees = (req, res) => {
-    const employees = employeeService.exportEmployees();
+const deleteEmployee = async (req, res) => {
+    try {
+        const employee = await employeeService.deleteEmployee(
+            req.params.id
+        );
 
-    res.json(employees);
+        if (!employee) {
+            return res.status(404).json({
+                message: "Employee not found"
+            });
+        }
+
+        res.json({
+            message: "Employee deleted successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to delete employee"
+        });
+    }
+};
+
+const searchEmployees = async (req, res) => {
+    try {
+        const employees = await employeeService.searchEmployees(
+            req.query.name || ""
+        );
+
+        res.json(employees);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to search employees"
+        });
+    }
+};
+
+const getEmployeesByDepartment = async (req, res) => {
+    try {
+        const department = req.params.department;
+
+        const employees =
+            await employeeService.getEmployeesByDepartment(department);
+
+        if (employees.length === 0) {
+            return res.status(404).json({
+                message: "No employees found in this department"
+            });
+        }
+
+        res.json(employees);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to filter employees"
+        });
+    }
+};
+
+const sortEmployeesByName = async (req, res) => {
+    try {
+        const employees =
+            await employeeService.sortEmployeesByName();
+
+        res.json(employees);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to sort employees"
+        });
+    }
+};
+
+const getEmployeesWithPagination = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 5;
+
+        const employees =
+            await employeeService.getEmployeesWithPagination(
+                page,
+                limit
+            );
+
+        res.json({
+            page,
+            limit,
+            data: employees
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch employees"
+        });
+    }
+};
+
+const getStats = async (req, res) => {
+    try {
+        const stats = await employeeService.getStats();
+        res.json(stats);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to get statistics"
+        });
+    }
+};
+
+const getDepartmentSummary = async (req, res) => {
+    try {
+        const summary =
+            await employeeService.getDepartmentSummary();
+
+        res.json(summary);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to get department summary"
+        });
+    }
+};
+
+const getRecentEmployees = async (req, res) => {
+    try {
+        const employees =
+            await employeeService.getRecentEmployees();
+
+        res.json(employees);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to get recent employees"
+        });
+    }
+};
+
+const bulkInsert = async (req, res) => {
+    try {
+        if (!Array.isArray(req.body)) {
+            return res.status(400).json({
+                message: "Request body must be an array"
+            });
+        }
+
+        const employees =
+            await employeeService.bulkInsert(req.body);
+
+        res.status(201).json({
+            message: "Employees added successfully",
+            data: employees
+        });
+
+    } catch (error) {
+
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(400).json({
+                message: "One or more emails already exist"
+            });
+        }
+
+        res.status(500).json({
+            message: "Failed to insert employees"
+        });
+    }
+};
+
+const bulkDelete = async (req, res) => {
+    try {
+        const { ids } = req.body;
+
+        if (!ids || !Array.isArray(ids)) {
+            return res.status(400).json({
+                message: "ids array is required"
+            });
+        }
+
+        const result =
+            await employeeService.bulkDelete(ids);
+
+        res.json(result);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to delete employees"
+        });
+    }
+};
+
+const restoreEmployee = async (req, res) => {
+    try {
+        const employee =
+            await employeeService.restoreEmployee(req.params.id);
+
+        if (!employee) {
+            return res.status(404).json({
+                message: "Employee not found"
+            });
+        }
+
+        res.json(employee);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to restore employee"
+        });
+    }
+};
+
+const exportEmployees = async (req, res) => {
+    try {
+        const employees =
+            await employeeService.exportEmployees();
+
+        res.json(employees);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to export employees"
+        });
+    }
 };
 
 module.exports = {
